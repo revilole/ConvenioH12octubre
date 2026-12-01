@@ -1,0 +1,17 @@
+{
+  "name": "ConvenioH12octubre",
+  "short_name": "ConvenioH12octubre",
+  "description": "Convenios de limpieza y pliego del Hospital 12 de Octubre, con la asistente Limpi.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#E9EEF5",
+  "theme_color": "#13294B",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any"}
+  ]
+}

@@ -36,14 +36,14 @@ window.mcBack=function(){if(hist.length){cur=hist.pop();st.v=cur.v;render();retu
 const TABS=[['home','home','INICIO'],['limpi','LIMPI','LIMPI'],['leer','book','LEER'],['comp','scale','COMPARAR']];
 function tabs(){$('#tabs').innerHTML=TABS.map(([v,ic,l])=>`<button data-tab="${v}" class="${(cur.v===v||(v==='leer'&&cur.v==='art')||(v==='comp'&&cur.v==='topic'))?'on':''}"><i>${ic==='LIMPI'?LIMPI:ICO[ic]}</i>${l}</button>`).join('')}
 const head=(t,ic)=>`<div class="vh"><button class="bk" data-back="1" aria-label="Volver">${ICO.back}</button>${ic?`<span class="mini">${ic}</span>`:''}<h2>${t}</h2></div>`;
-const segH=()=>`<div class="seg">${[['fer','Ferroser'],['sec','Sector'],['pli','Pliego'],['todo','Todo']].map(([k,l])=>`<button data-sc="${k}" class="${st.scope===k?'on':''}">${l}</button>`).join('')}</div>`;
+const segH=()=>`<div class="seg">${[['fer','SERVEO'],['sec','Sector'],['pli','Pliego'],['todo','Todo']].map(([k,l])=>`<button data-sc="${k}" class="${st.scope===k?'on':''}">${l}</button>`).join('')}</div>`;
 function tile(go,cls,ic,tx,ex,wide){return `<button class="gl ${cls}${wide?' wide':''}" data-go="${go}"><span class="ic">${ICO[ic]}</span>${wide?'<span class="wt">':''}<span class="tx">${tx}</span><span class="ex">${ex}</span>${wide?'</span>':''}</button>`}
 /* INICIO */
-function vHome(){return `<h1 class="brand">ConvenioH12octubre</h1>
+function vHome(){return `<div class="uso"><img src="uso-logo.jpg" alt="USO · Unión Sindical Obrera"></div><h1 class="brand">ConvenioH12octubre</h1>
 <div class="hero"><div class="hrow">${LIMPI}<div><div class="tt">LIMPI</div><div class="st">Pregúntame lo que quieras de tu convenio o del pliego</div></div></div>
 <form class="hask" id="hask"><input id="hq" autocomplete="off" placeholder="Escribe tu pregunta…" enterkeyhint="search">${micBtn()}<button type="submit" class="bs" aria-label="Preguntar">${ICO.send}</button></form>${micHint()}
 <div class="hex">Por ejemplo: <button data-q="¿Cuántos días de vacaciones tengo?">¿Cuántos días de vacaciones tengo?</button></div></div>
-<div class="grid2">${tile('leer:'+(st.scope==='pli'?'todo':st.scope),'','book','Leer','Los convenios, artículo a artículo')}${tile('leer:pli','pli','doc','Pliego','El contrato de limpieza del hospital')}${tile('comp','','scale','Comparar','Ferroser y Sector, tema a tema')}${tile('tablas','','table','Tablas','Sueldos, puestos y superficies')}</div>
+<div class="grid2">${tile('leer:'+(st.scope==='pli'?'todo':st.scope),'','book','Leer','Los convenios, artículo a artículo')}${tile('leer:pli','pli','doc','Pliego','El contrato de limpieza del hospital')}${tile('comp','','scale','Comparar','SERVEO y Sector, tema a tema')}${tile('tablas','','table','Tablas','Sueldos, puestos y superficies')}</div>
 <button class="masb" data-go="mas"><i>${ICO.gear}</i>MÁS · ajustes, fuentes y créditos</button>`}
 /* LIMPI */
 const QUICK=['¿Cuántos días de vacaciones tengo?','¿Cómo pido los asuntos propios?','¿Qué cobro si estoy de baja?','¿Por qué cobro el festivo?','¿Dónde dice la jornada anual?','¿Qué permiso tengo si fallece un familiar?','¿Cómo funcionan los trienios?','¿Cuántas horas sindicales hay?'];
@@ -121,26 +121,29 @@ function vArt(p){const o=BYID[p.id];if(!o)return vHome();const {a,dk,i}=o;const 
  <div class="anav">${prev?`<button class="btn c-slate" data-open="${prev.id}" data-rep="1">◀ Anterior</button>`:''}${next?`<button class="btn c-slate" data-open="${next.id}" data-rep="1">Siguiente ▶</button>`:''}</div>
  <div class="src">Fuente: ${esc(d.src)}${dk==='pli'?`<br>${esc(d.url)}`:''}</div>`}
 /* COMPARAR */
-function vComp(){return `${head('Comparar',ICO.scale)}<div class="help">Ferroser 12 Octubre frente al Sector Limpieza Madrid, tema a tema. Es un resumen: lo que vale es el texto oficial, que abres con un toque.</div>
+function vComp(){return `${head('Comparar',ICO.scale)}<div class="help">SERVEO 12 Octubre frente al Sector Limpieza Madrid, tema a tema. Es un resumen: lo que vale es el texto oficial, que abres con un toque.</div>
  <div class="tgrid">${COMP.map(c=>`<button class="tbtn" data-topic="${c.k}"><i>${ICO[c.ico]||ICO.doc}</i>${esc(c.t)}</button>`).join('')}</div>`}
 function vTopic(k){const c=COMP.find(x=>x.k===k);if(!c)return vComp();
  const side=(dk,arr)=>`<div class="side ${dkCls(dk)}"><h3>${esc(D[dk].short)}</h3>${arr.map(z=>{const a=BYID[z.id].a;return `<div class="pt"><div class="ar">${esc(label(a))} · ${esc(a.title)}</div><p>${esc(z.s)}</p><button class="btn op c-blue" data-open="${z.id}">Abrir artículo</button></div>`}).join('')}</div>`;
  return `${head(c.t,ICO[c.ico])}${side('fer',c.fer)}${side('sec',c.sec)}<button class="btn full c-blue" data-askabout="${esc(c.t)}">Preguntar a Limpi</button><div class="help" style="margin-top:12px">Resumen orientativo hecho con el texto del BOCM. Si hay dudas, manda el artículo completo.</div>`}
 /* TABLAS */
 function vTablas(){const rows=[];for(const dk of ['fer','sec','pli'])for(const a of D[dk].arts)if(a.kind==='tabla'||a.p.some(x=>x.tab)&&a.kind!=='art')rows.push(`<button class="row ${dkCls(dk)}" data-open="${a.id}"><span class="n">${dk==='pli'?'II':'€'}</span><span class="t">${esc(D[dk].short)}<br>${esc(a.title)}</span></button>`);
- return `${head('Tablas',ICO.table)}<div class="help">Las tablas tal como salen en el BOCM. En Ferroser, los sueldos siguen a los del SERMAS (artículo 6). Las del pliego: puestos por turno, horas y superficies del hospital.</div>${rows.join('')}`}
+ return `${head('Tablas',ICO.table)}<div class="help">Las tablas tal como salen en el BOCM. En SERVEO, los sueldos siguen a los del SERMAS (artículo 6). Las del pliego: puestos por turno, horas y superficies del hospital.</div>${rows.join('')}`}
 /* MÁS · ajustes, fuentes */
 function vMas(){const T=(k,l)=>`<div class="sw"><span>${l}</span><button class="tg ${st[k]?'on':''}" data-tg="${k}" aria-label="${l}"></button></div>`;
  return `${head('Más',ICO.gear)}<div class="card">${T('sound','Sonidos')}${T('voice','Limpi habla en voz alta')}${T('s19','Buscar también en el Sector 2019')}<div class="sw"><span>Tamaño de letra</span><div class="fsz">${[[1,'A'],[1.15,'A+'],[1.3,'A++']].map(([v,l])=>`<button data-fsz="${v}" class="${st.fs===v?'on':''}">${l}</button>`).join('')}</div></div></div>
  <div class="card"><div class="fu"><b>FUENTES DE LOS TEXTOS</b><span>Los convenios vienen del Boletín Oficial de la Comunidad de Madrid (BOCM). El pliego, del Portal de Contratación Pública de la Comunidad de Madrid. La app funciona sin internet.</span></div>
  ${['fer','sec','s19','pli'].map(dk=>`<div class="fu"><b>${esc(D[dk].short)}</b><span>${esc(D[dk].src)}</span><code>${esc(D[dk].url)}</code>${D[dk].url2?`<code>${esc(D[dk].url2)}</code>`:''}</div>`).join('')}
- <div class="fu"><b>Acta de revisión salarial 12-03-2020</b><span>Citada en el pliego del hospital. No está publicada en el BOCM; mira el Anexo III de Ferroser.</span></div>
+ <div class="fu"><b>Acta de revisión salarial 12-03-2020</b><span>Citada en el pliego del hospital. No está publicada en el BOCM; mira el Anexo III de SERVEO.</span></div>
+ <div class="fu"><b>SERVEO y Ferroser</b><span>El convenio del hospital se publicó con el nombre de la anterior empresa (Ferroser Servicios Auxiliares, S. A.); hoy la empresa es SERVEO. Los artículos se copian tal como salen en el BOCM, por eso en el texto sigue poniendo Ferroser.</span></div>
  <div class="fu"><b>Pliego: lo que no está</b><span>No se incluye la lista de trabajadores del Anexo II (antigüedad, contrato y sueldos). Las páginas escaneadas se han pasado a texto y llevan el aviso ⚠ porque pueden tener errores.</span></div></div>
  <button class="btn full c-dark" data-go="cred">Créditos</button>${AB&&AB.exit?'<button class="btn full c-red" data-exit="1">Salir</button>':''}`}
-function vCred(){return `${head('Créditos','')}<div class="card cred">${LIMPI}<h2>ConvenioH12octubre</h2><div class="v">Versión 1.1 · Asistente Limpi · iPhone</div>
+function vCred(){return `${head('Créditos','')}<div class="card cred">${LIMPI}<h2>ConvenioH12octubre</h2><div class="v">Versión 1.2 · Asistente Limpi · iPhone</div>
  <div class="copy">© 2026 Oliver Soria Rubio.<br>Todos los derechos reservados.</div>
- <div class="fu" style="text-align:left"><b>Textos de los convenios</b><span>BOCM nº 8, 10 de enero de 2015 (Ferroser · Hospital 12 de Octubre).<br>BOCM nº 228, 24 de septiembre de 2022 (Sector Limpieza de Edificios y Locales de Madrid).<br>BOCM nº 52, 3 de marzo de 2025 (revisión salarial 2025 del Sector).<br>BOCM nº 70, 23 de marzo de 2019 (Sector, versión anterior).</span></div>
+ <div class="colab">Con la colaboración de Carlos Garrido</div>
+ <div class="fu" style="text-align:left"><b>Textos de los convenios</b><span>BOCM nº 8, 10 de enero de 2015 (convenio de SERVEO · Hospital 12 de Octubre, publicado con el nombre de la anterior empresa, Ferroser).<br>BOCM nº 228, 24 de septiembre de 2022 (Sector Limpieza de Edificios y Locales de Madrid).<br>BOCM nº 52, 3 de marzo de 2025 (revisión salarial 2025 del Sector).<br>BOCM nº 70, 23 de marzo de 2019 (Sector, versión anterior).</span></div>
  <div class="fu" style="text-align:left"><b>Pliego de limpieza H.U. 12 de Octubre (lote 2)</b><span>Portal de Contratación Pública de la Comunidad de Madrid, expediente PA SER-7/2022 (A/SER-005581/2022), publicado el 9 de septiembre de 2022.<br>Adjudicación a SERVEO: 14 de abril de 2023. Formalización: BOCM nº 151, 27 de junio de 2023.<br>Modificación nº 1: 23 de septiembre de 2024.</span></div>
+ <div class="fu" style="text-align:left"><b>Logo de USO</b><span>Unión Sindical Obrera (uso.es), archivo «USO-logo.jpg» de Wikimedia Commons, licencia CC BY-SA 4.0.</span></div>
  <div class="fu" style="text-align:left"><b>Letras</b><span>Anton y Barlow Condensed (licencia SIL Open Font).</span></div></div>`}
 /* pintar */
 function render(){document.documentElement.style.setProperty('--fs',st.fs);

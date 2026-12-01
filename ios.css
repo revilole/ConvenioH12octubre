@@ -11,7 +11,7 @@ body::before{
   position:fixed;
   top:0;left:0;right:0;
   height:env(safe-area-inset-top,0px);
-  background:#13294B;
+  background:#D7191A;
   z-index:30;
   pointer-events:none;
 }
@@ -27,9 +27,9 @@ body::before{
   padding:10px 12px;
   border-radius:14px;
   background:#FFFFFF;
-  color:#13294B;
+  color:#2B2A28;
   font:700 20px/1.25 var(--bc);
-  border:2px solid #19B3A6;
+  border:2px solid #D7191A;
   text-align:center;
 }
 .hero .michint{background:#FFFFFF;position:relative;z-index:1}

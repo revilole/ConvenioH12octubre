@@ -1,6 +1,6 @@
 /* ConvenioH12octubre · iPhone · caché local, sin red */
 'use strict';
-const CACHE='convenio-h12-ios-v1';
+const CACHE='convenio-h12-ios-v2';
 const ASSETS=[
   './',
   './index.html',
@@ -16,6 +16,7 @@ const ASSETS=[
   './apple-touch-icon.png',
   './icon-192.png',
   './icon-512.png',
+  './uso-logo.jpg',
   './click.ogg',
   './cheer.ogg',
   './intro.ogg',

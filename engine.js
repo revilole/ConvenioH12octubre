@@ -2,7 +2,7 @@
    Responde DÓNDE / CÓMO / POR QUÉ citando literalmente el texto. © 2026 Oliver Soria Rubio. */
 (function(G){
 'use strict';
-const STOP=new Set(('el la los las lo un una unos unas uno de del al a ante bajo con contra desde en entre hacia hasta para por segun sin so sobre tras y o u e ni que se su sus le les me mi mis te tu tus nos os yo tu el ella ellos es son ser soy esta estan estoy hay como cual cuales cuanto cuantos cuanta cuantas donde dice dicen pone ponen viene quien quienes cuando tengo tiene tienen tenemos puedo puede pueden podemos mas muy ya este esta estos estas ese esa eso esos esas aquel convenio convenios articulo articulos art pasa pasaria sale toca tocan corresponde corresponden explica explicame dime decir saber quiero queria necesito porque por_que pq xq hacer hace hago va voy si no le algo alguna algun todo todos todas cosa cosas hola limpi oye favor gracias cada tema regula regulan aplica aplicar se_aplica pliego pliegos contrato').split(' '));
+const STOP=new Set(('el la los las lo un una unos unas uno de del al a ante bajo con contra desde en entre hacia hasta para por segun sin so sobre tras y o u e ni que se su sus le les me mi mis te tu tus nos os yo tu el ella ellos es son ser soy esta estan estoy hay como cual cuales cuanto cuantos cuanta cuantas donde dice dicen pone ponen viene quien quienes cuando tengo tiene tienen tenemos puedo puede pueden podemos mas muy ya este esta estos estas ese esa eso esos esas aquel convenio convenios articulo articulos art pasa pasaria sale toca tocan corresponde corresponden explica explicame dime decir saber quiero queria necesito porque por_que pq xq hacer hace hago va voy si no le algo alguna algun todo todos todas cosa cosas hola limpi oye favor gracias cada tema regula regulan aplica aplicar se_aplica pliego pliegos contrato serveo ferroser').split(' '));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ]+/g,' ').trim();
 function stem(w){ if(/^\d/.test(w))return w; if(w.length>5&&/es$/.test(w))w=w.slice(0,-2); else if(w.length>4&&/s$/.test(w))w=w.slice(0,-1); return w.slice(0,6); }
 const toks=s=>norm(s).split(' ').filter(Boolean);
@@ -130,6 +130,7 @@ function artLabel(a){return /^\d/.test(a.num)?'Art. '+a.num:a.num==='Preliminar'
 function ask(q,scope,opt){
   opt=opt||{};const an=analyze(q);
   const qn=' '+norm(q)+' ';
+  if((scope==='todo'||scope==='both')&&/ (serveo|ferroser) /.test(qn)&&!/ pliegos? | sector /.test(qn))scope='fer';
   if(scope==='todo'&&/ pliegos? | contrato /.test(qn)&&!/ convenios? /.test(qn))scope='pli';
   else if(scope==='todo'&&/ convenios? /.test(qn)&&!/ pliegos? /.test(qn))scope='both';
   let dks=scope==='fer'?['fer']:scope==='sec'?['sec']:scope==='pli'?['pli']:scope==='todo'?['fer','sec','pli']:['fer','sec'];if(opt.s19&&scope!=='fer'&&scope!=='pli')dks.push('s19');

@@ -241,3 +241,26 @@ mark{background:#FBE3E2;color:#2B2A28;box-shadow:0 0 0 2px #D7191A}
 .uso img{height:74px;width:auto;display:block}
 .brand{margin-top:4px}
 .colab{margin:10px 0 4px;text-align:center;font:700 20px/1.25 var(--bc);color:#2B2A28}
+.row.usoT .n{background:#D7191A;font-size:18px}
+#origbox{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:12px}
+#origbg{position:absolute;inset:0;background:#1A1918CC}
+.origc{position:relative;z-index:1;background:#fff;border-radius:18px;padding:12px;max-width:100%;max-height:92%;overflow:auto;border-bottom:6px solid #D7191A}
+.origc img{display:block;width:100%;height:auto}
+.origc p{margin:0 0 8px;font:700 19px/1.2 var(--bc);color:#2B2A28}
+#origx{min-height:48px;padding:0 16px;border:0;border-radius:12px;background:#D7191A;color:#fff;font:700 20px var(--bc);margin-bottom:8px}
+.atext .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0;border:2px solid #DDD6D4;border-radius:14px}
+.atext table{min-width:640px;border-collapse:collapse;font:700 20px/1.25 var(--bc);color:#2B2A28}
+.atext table tr:first-child td{background:#D7191A;color:#fff;position:sticky;top:0}
+.atext table td{padding:10px 12px;border-bottom:1px solid #DDD6D4;white-space:nowrap}
+.atext table tr:nth-child(even) td{background:#F5F1F0}
+.atext table tr:first-child td:first-child,.atext table td:first-child{position:sticky;left:0;background:#FBE3E2;color:#2B2A28;z-index:1}
+.atext table tr:first-child td:first-child{background:#A50F0E;color:#fff;z-index:2}
+
+/* Tablas anchas: aviso visible y degradado a la derecha */
+.tw{position:relative}
+.twhint{display:none;font:700 18px/1.25 var(--bc);color:#A50F0E;background:#FBE3E2;padding:10px 14px;border-radius:14px 14px 0 0;border:2px solid #DDD6D4;border-bottom:0}
+.tw.wide .twhint{display:block}
+.twsc{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0;border:2px solid #DDD6D4;border-radius:14px}
+.tw.wide .twsc{border-radius:0 0 14px 14px}
+.tw.wide::after{content:"";position:absolute;top:44px;right:2px;bottom:2px;width:40px;pointer-events:none;z-index:3;background:linear-gradient(to right,rgba(255,255,255,0),#FFFFFF 70%);border-radius:0 0 12px 0}
+.tw.wide.atend::after{opacity:0;transition:opacity .2s}

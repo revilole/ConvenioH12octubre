@@ -15,7 +15,7 @@ const CONCEPTS=[
  {k:'festivos',trig:['festivo','festivos','fiesta','fiestas','domingo','domingos','24 de diciembre','31 de diciembre','nochebuena','nochevieja','festividad'],exp:['festivos','domingos','fiestas','festivo'],topic:'festivos'},
  {k:'sindical',trig:['sindical','sindicales','sindicato','comite','delegado','delegada','delegados','credito horario','representante','representantes','liberado','asamblea','huelga'],exp:['horas sindicales','crédito de horas','comité de empresa','delegados sindicales'],topic:'sindical'},
  {k:'antiguedad',trig:['antiguedad','canoso','canosos','trienio','trienios','quinquenio','anos trabajados','años trabajados'],exp:['antigüedad','trienio'],topic:'antiguedad'},
- {k:'salario',trig:['salario','sueldo','sueldos','nomina','cobro','cobrar','cobra','pagan','paga','retribucion','tabla','tablas','dinero','gano','ganar','euros','plus','pluses','complemento'],exp:['salario base','retribución','tablas salariales','plus'],topic:'salario',weak:true},
+ {k:'salario',trig:['salario','sueldo','sueldos','nomina','cobro','cobrar','cobra','pagan','paga','retribucion','tabla','tablas','dinero','gano','ganar','euros','plus','pluses','complemento'],exp:['salario base','retribución','tablas salariales','plus'],topic:'salario',weak:true,},
  {k:'pagas',trig:['paga extra','pagas extra','pagas extras','pagas','extra','extras','gratificacion','gratificaciones','beneficios','paga de navidad','paga de verano','paga de julio'],exp:['gratificaciones extraordinarias','gratificación'],topic:'pagas'},
  {k:'jornada',trig:['jornada','horas anuales','horas al ano','horas al año','horas de trabajo','horas trabajo','horario','cuantas horas','computo','bocadillo','semanal','semanales','1533','horas efectivas'],exp:['jornada','cómputo anual','horas'],topic:'jornada',arts:{pli:['Anexo II · Planes de trabajo']}},
  {k:'noche',trig:['noche','noches','nocturno','nocturna','nocturnidad'],exp:['nocturnidad','noche'],topic:'noche'},
@@ -38,6 +38,14 @@ const CONCEPTS=[
  {k:'finiquito',trig:['finiquito'],exp:['finiquito'],arts:{fer:['45'],sec:['54']}},
  {k:'especialidad',trig:['especialidad','especialista','complemento de especialidad'],exp:['complemento de especialidad'],arts:{fer:['46']}},
  {k:'absentismo',trig:['absentismo'],exp:['absentismo'],arts:{fer:['47']}},
+  {k:'t2026',trig:['tabla salarial 2026','tabla 2026','salario 2026','salario anual 2026','cuanto cobra','cuanto gana','cobra una limpiadora','salario limpiadora','salario limpiador'],exp:['tabla salarial 2026'],arts:{fer:['Tabla 2026 · SERVEO H12O','Tabla 2026 · Otros conceptos']}},
+ {k:'tuso',trig:['tablas uso','tabla uso','aumento 4','aumento del 4','nuevo salario','salario base actual','nocturnidad limpiador','nocturnidad grupo'],exp:['aumento 4 %'],arts:{fer:['Tabla USO · Salario','Tabla USO · Otros conceptos']}},
+ {k:'atrasos',trig:['atrasos','atraso','atrasos de enero'],exp:['atrasos'],arts:{fer:['Tabla USO · Salario','Tabla USO · Otros conceptos','Tabla USO · Carrera profesional Grupo E','Tabla USO · Carrera profesional Grupo C2']}},
+ {k:'carrera',trig:['carrera profesional','nivel i','nivel ii','nivel iii','nivel iv','nivel 1','nivel 2','nivel 3','nivel 4'],exp:['carrera profesional'],arts:{fer:['Tabla USO · Carrera profesional Grupo E','Tabla USO · Carrera profesional Grupo C2','Tabla 2026 · Otros conceptos']}},
+ {k:'trieniouso',trig:['trienio','antiguedad mensual','antiguedad limpiador'],exp:['antigüedad'],arts:{fer:['Tabla USO · Otros conceptos','Tabla 2026 · SERVEO H12O']}},
+ {k:'festivouso',trig:['plus festivo','festivo nocturnidad','festivo nocturno'],exp:['plus festivo'],arts:{fer:['Tabla 2026 · Otros conceptos','Tabla USO · Otros conceptos']}},
+ {k:'socialuso',trig:['fondo social','ayuda de estudios','ayuda estudios','premio jubilacion','guarderia','escuela infantil','complemento de especialidad'],exp:['fondo social','guardería','ayuda de estudios'],arts:{fer:['Tabla USO · Conceptos sociales','Tabla 2026 · Otros conceptos','39']}},
+{k:'relacionpersonal',trig:['relacion de personal','relación de personal','listado de personal','listado personal','anexo ii personal','listado personal concurso'],exp:['relación de personal','listado personal'],arts:{pli:['Anexo II · Relación de personal · Hospital','Anexo II · Relación de personal · CAA','Anexo II · Relación de personal · CEPS']}},
  {k:'igualdad',trig:['igualdad','discriminacion','acoso'],exp:['igualdad'],arts:{fer:['48'],sec:['58']}},
 
  // ---- Pliego del contrato de limpieza (lote 2, H.U. 12 de Octubre) ----
@@ -111,11 +119,11 @@ function scoreArt(x,an){
     const top=c.topic&&IDX.topic[c.topic];let nums=[];
     if(top)nums=(top[x.dk]||[]).map(r=>r.num);
     if(c.arts&&c.arts[x.dk])nums=nums.concat(c.arts[x.dk]);
-    const i=nums.indexOf(x.a.num); if(i>=0)sc+=(14-Math.min(i,3)*2)*(c.ph&&c.pl?2.3:1);
+    const i=nums.indexOf(x.a.num); if(i>=0)sc+=(14-Math.min(i,3)*2)*(c.ph&&c.pl?2.3:1)+(x.a.src==='uso'?16:0);
   }
   return sc;
 }
-function paraScore(p,an,i){let s=/:\s*$/.test(p.txt)?-1.5:(i===0?1.2:0);if(p.txt.length<30)s-=4;for(const [st,t] of an.terms)if(p.st.has(st))s+=t.w*idf(st)*(t.q?1.4:1);
+function paraScore(p,an,i){let s=/:\s*$/.test(p.txt)?-1.5:(i===0?1.2:0);if(p.txt.length<30)s-=4;if(/tabla salarial 2026:|atrasos de enero|nuevo importe |nuevo salario |aumento 4 |tabla 2026:/.test(p.n))s+=6;if(an.words.some(w=>['limpiador','limpiadora','especialista'].includes(w)&&p.n.includes(' '+w.slice(0,8))))s+=5;if(p.txt.includes(' · ')&&p.txt.includes('€')&&p.txt.length>80)s-=8;for(const [st,t] of an.terms)if(p.st.has(st))s+=t.w*idf(st)*(t.q?1.4:1);
   for(const c of an.concepts)for(const e of c.exp){const en=norm(e);if(en.includes(' ')&&p.n.includes(' '+en+' '))s+=3}return s}
 function apartado(x,pi){
   for(let i=pi;i>=0&&i>=pi-12;i--){const t=x.paras[i].txt;let m=t.match(/^([a-zñ])\)\s/);if(m)return 'apartado '+m[1]+')';
@@ -129,7 +137,9 @@ function docLabel(dk){return CONVD.docs[dk].short}
 function artLabel(a){return /^\d/.test(a.num)?'Art. '+a.num:a.num==='Preliminar'?'Art. preliminar':a.num}
 function ask(q,scope,opt){
   opt=opt||{};const an=analyze(q);
-  const qn=' '+norm(q)+' ';
+  // Tablas USO/2026 solo si la pregunta las nombra (año, USO, atrasos, carrera, 4 %, etc.)
+  const usoQ=/ (2026|uso|atrasos|atraso|carrera profesional|aumento .{0,12}4|4 %| 4%|1 5|tabla salarial|tablas uso|nuevo salario|nuevo importe) /.test(' '+norm(q)+' ');
+    const qn=' '+norm(q)+' ';
   if((scope==='todo'||scope==='both')&&/ (serveo|ferroser) /.test(qn)&&!/ pliegos? | sector /.test(qn))scope='fer';
   if(scope==='todo'&&/ pliegos? | contrato /.test(qn)&&!/ convenios? /.test(qn))scope='pli';
   else if(scope==='todo'&&/ convenios? /.test(qn)&&!/ pliegos? /.test(qn))scope='both';
@@ -145,6 +155,18 @@ function ask(q,scope,opt){
     });
   }
   // En «Todo»: si algún texto tiene el artículo clave del tema, se quitan los que solo coinciden por palabras sueltas
+  if(!usoQ)for(const dk of dks)if(res.by[dk]){
+    const kept=res.by[dk].filter(r=>!(r._x.a&&r._x.a.src==='uso'));
+    if(kept.length<res.by[dk].length){ // se quitaron las tablas USO: volver a coger los 3 mejores del convenio
+      CUR=dk==='pli'?'pli':'conv';
+      const sc=IDX.docs[dk].map(x=>({x,s:scoreArt(x,an)})).filter(o=>o.s>0&&!(o.x.a&&o.x.a.src==='uso')).sort((a,b)=>b.s-a.s);
+      const top=sc.length?sc[0].s:0;
+      res.by[dk]=sc.filter((o,i)=>i<3&&o.s>=Math.max(4,top*.3)).map(o=>{
+        const ps=o.x.paras.map((p,i)=>({i,s:paraScore(p,an,i)})).filter(p=>p.s>0).sort((a,b)=>b.s-a.s).slice(0,2).sort((a,b)=>a.i-b.i);
+        return {id:o.x.a.id,dk,num:o.x.a.num,title:o.x.a.title,label:artLabel(o.x.a),score:Math.round(o.s*10)/10,paras:(ps.length?ps:[{i:0}]).map(p=>({i:p.i,ap:apartado(o.x,p.i),txt:o.x.paras[p.i]?o.x.paras[p.i].txt:''})),_x:o.x};
+      });
+    } else res.by[dk]=kept;
+  }
   if(dks.includes('pli')&&dks.length>1){const has=dk=>res.by[dk]&&res.by[dk].slice(0,2).some(r=>anchors(r._x,an));
     const pA=has('pli'),cA=dks.some(dk=>dk!=='pli'&&has(dk));
     if(pA&&!cA)for(const dk of dks){if(dk!=='pli')delete res.by[dk]}

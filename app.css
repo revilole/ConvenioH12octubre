@@ -264,3 +264,18 @@ mark{background:#FBE3E2;color:#2B2A28;box-shadow:0 0 0 2px #D7191A}
 .tw.wide .twsc{border-radius:0 0 14px 14px}
 .tw.wide::after{content:"";position:absolute;top:44px;right:2px;bottom:2px;width:40px;pointer-events:none;z-index:3;background:linear-gradient(to right,rgba(255,255,255,0),#FFFFFF 70%);border-radius:0 0 12px 0}
 .tw.wide.atend::after{opacity:0;transition:opacity .2s}
+
+/* v1.4 · tablas anchas como tarjetas */
+.tstack{margin:10px 0}
+.tcards{display:flex;flex-direction:column;gap:12px}
+.tasTable{display:none}
+.atext.astable .tcards{display:none}
+.atext.astable .tasTable{display:block}
+.tcard{background:#FFFFFF;border:2px solid #DDD6D4;border-left:8px solid #D7191A;border-radius:16px;padding:12px 14px;box-shadow:0 3px 0 #1A191822}
+.tct{font:400 calc(22px*var(--fs))/1.2 var(--an);color:#A50F0E;margin:0 0 8px;letter-spacing:.3px}
+.tcl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-top:1px solid #F5F1F0}
+.tlab{font:600 calc(19px*var(--fs))/1.25 var(--bc);color:#5A5755;flex:1 1 auto;min-width:0}
+.tval{font:700 calc(21px*var(--fs))/1.2 var(--bc);color:#1A1918;text-align:right;flex:0 1 auto;max-width:58%;overflow-wrap:anywhere}
+.tools .tvw{font:700 19px/1.1 var(--bc)}
+.row.y26 .n{background:#D7191A;color:#FFFFFF;font:400 20px var(--an)}
+.row.y26{border-left:8px solid #D7191A}

@@ -107,19 +107,39 @@ function indexHtml(dk,f){const d=D[dk];const fn=E.norm(f);let capPrev=null;
  return `<div class="dochead ${dkCls(dk)}"><span class="ic">${ICO[dk==='fer'?'book':dk==='sec'?'city':dk==='pli'?'doc':'old']}</span><div><b>${esc(d.name)}</b><span>${dk==='pli'?'Exp. PA SER-7/2022 · BOCM 27-06-2023':esc(BOCM[dk])}${dk==='sec'?' · revisión 2025':''}</span></div></div>
  ${dk==='pli'&&!fn?`<div class="help">Índice del pliego por partes. Lo marcado con ⚠ viene de páginas escaneadas y puede tener errores. La relación de personal del Anexo II está en el índice: trabajadores numerados, con antigüedad, contrato, jornada y complementos.</div>`:''}
  ${dk==='sec'&&!fn?`<button class="row s19" data-go="leer:s19"><span class="n">2019</span><span class="t">Versión anterior (la que cita el pliego del hospital)</span></button>`:''}${rows||'<div class="help">Ningún título coincide. Prueba a preguntar a Limpi.</div>'}`}
+/* Tablas: anchas (4+ columnas) se ven como tarjetas, una por fila */
+function cardTitle(h,r){
+ if(/^N[ºo°]/i.test(h[0]||''))return `Nº ${r[0]}${r[3]?' · '+r[3]:''}`;
+ if(/categor/i.test(h[0]||'')&&/grupo/i.test(h[1]||'')&&r[1])return `${r[0]} · ${r[1]}`;
+ return r[0];
+}
+function cardSkip(h,j){
+ if(j===0)return true;
+ if(/^N[ºo°]/i.test(h[0]||'')&&(j===3||/^(centro|empresa)$/i.test(h[j]||'')))return true;
+ if(/categor/i.test(h[0]||'')&&/grupo/i.test(h[1]||'')&&j===1)return true;
+ return false;
+}
+function tabTable(tab,terms){return `<div class="tw"><div class="twhint">Desliza hacia el lado para ver el resto →</div><div class="twsc"><table>${tab.map(r=>`<tr>${r.map(c=>`<td>${E.mark(c,terms)}</td>`).join('')}</tr>`).join('')}</table></div></div>`}
+function tabHtml(tab,terms){
+ const h=tab[0]||[];
+ const wideT=h.length>=4||(h.length===3&&tab.some(r=>r.join(' ').length>40));
+ if(!wideT)return tabTable(tab,terms);
+ const cards=tab.slice(1).map(r=>`<div class="tcard"><div class="tct">${E.mark(String(cardTitle(h,r)||''),terms)}</div>${h.map((lab,j)=>cardSkip(h,j)||r[j]==null||String(r[j]).trim()===''||(/^N[ºo°]/i.test(h[0]||'')&&/^[–—-]$/.test(String(r[j]).trim()))?'':`<div class="tcl"><span class="tlab">${esc(lab)}</span><b class="tval">${E.mark(String(r[j]),terms)}</b></div>`).join('')}</div>`).join('');
+ return `<div class="tstack"><div class="tcards">${cards}</div><div class="tasTable">${tabTable(tab,terms)}</div></div>`;
+}
 /* ARTÍCULO */
 function vArt(p){const o=BYID[p.id];if(!o)return vHome();const {a,dk,i}=o;const d=D[dk];const terms=p.hl||[];
- const body=a.p.filter(x=>!x.row).map((x,k)=>x.tab?`<div class="tw"><div class="twhint">Desliza hacia el lado para ver el resto →</div><div class="twsc"><table>${x.tab.map(r=>`<tr>${r.map(c=>`<td>${E.mark(c,terms)}</td>`).join('')}</tr>`).join('')}</table></div></div>`:`<p data-pi="${k}" class="${/^[—–-]\s/.test(x.t)?'it':''}${x.ocr||a.scan?' ocr':''}">${E.mark(x.t,terms)}</p>`).join('')||'<p>(Sin texto)</p>';
+ const body=a.p.filter(x=>!x.row).map((x,k)=>x.tab?tabHtml(x.tab,terms):`<p data-pi="${k}" class="${/^[—–-]\s/.test(x.t)?'it':''}${x.ocr||a.scan?' ocr':''}">${E.mark(x.t,terms)}</p>`).join('')||'<p>(Sin texto)</p>';
  const tp=COMP.find(c=>(c[dk==='s19'?'sec':dk]||[]).some(z=>z.id===a.id));
  const prev=d.arts[i-1],next=d.arts[i+1];
  return `${head(d.short,'')}<div class="ahead ${dkCls(dk)}"><div class="dn">${esc(d.name)}</div><div class="an">${esc(label(a))}</div><h2>${esc(a.title)}</h2>${a.cap?`<div class="cp">${esc(a.cap)}</div>`:''}</div>
  ${(a.scan||a.p.some(x=>x.ocr))?`<div class="ocrw big">⚠ ${a.scan?'Este documento está escaneado y se ha copiado a mano':'Parte de este apartado sale de una página escaneada (imagen)'}: puede tener errores. Los párrafos marcados con borde discontinuo son los dudosos. Compruébalo en el PDF oficial.</div>`:''}
- <div class="tools"><button data-fs="-1">A−</button><button data-fs="1">A+</button><button data-readart="1">${ICO.speaker}LEER</button>${a.img?`<button class="btn op c-blue" data-orig="${esc(a.img)}">Ver original</button>`:''}</div>
+ <div class="tools"><button data-fs="-1">A−</button><button data-fs="1">A+</button><button data-readart="1">${ICO.speaker}LEER</button>${a.p.some(x=>!x.row&&x.tab&&x.tab[0]&&(x.tab[0].length>=4||(x.tab[0].length===3&&x.tab.some(r=>r.join(' ').length>40))))?`<button class="tvw" data-tview="1">Ver como tabla</button>`:''}${a.img?`<button class="btn op c-blue" data-orig="${esc(a.img)}">Ver original</button>`:''}</div>
  <article class="atext">${body}</article>
  ${tp?`<button class="btn full c-gold" data-topic="${tp.k}">${ICO.scale} Comparar: ${esc(tp.t)}</button>`:''}
  <button class="btn full c-blue" data-askabout="${esc(a.title)}">Preguntar a Limpi sobre esto</button>
  <div class="anav">${prev?`<button class="btn c-slate" data-open="${prev.id}" data-rep="1">◀ Anterior</button>`:''}${next?`<button class="btn c-slate" data-open="${next.id}" data-rep="1">Siguiente ▶</button>`:''}</div>
- <div class="src">Fuente: ${esc(d.src)}${dk==='pli'?`<br>${esc(d.url)}`:''}</div>`}
+ <div class="src">${a.src==='uso'?'Fuente: tabla entregada por USO (no publicada en el BOCM)':`Fuente: ${esc(d.src)}${dk==='pli'?`<br>${esc(d.url)}`:''}`}</div>`}
 /* COMPARAR */
 function vComp(){return `${head('Comparar',ICO.scale)}<div class="help">SERVEO 12 Octubre frente al Sector Limpieza Madrid, tema a tema. Es un resumen: lo que vale es el texto oficial, que abres con un toque.</div>
  <div class="tgrid">${COMP.map(c=>`<button class="tbtn" data-topic="${c.k}"><i>${ICO[c.ico]||ICO.doc}</i>${esc(c.t)}</button>`).join('')}</div>`}
@@ -127,10 +147,13 @@ function vTopic(k){const c=COMP.find(x=>x.k===k);if(!c)return vComp();
  const side=(dk,arr)=>`<div class="side ${dkCls(dk)}"><h3>${esc(D[dk].short)}</h3>${arr.map(z=>{const a=BYID[z.id].a;return `<div class="pt"><div class="ar">${esc(label(a))} · ${esc(a.title)}</div><p>${esc(z.s)}</p><button class="btn op c-blue" data-open="${z.id}">Abrir artículo</button></div>`}).join('')}</div>`;
  return `${head(c.t,ICO[c.ico])}${side('fer',c.fer)}${side('sec',c.sec)}<button class="btn full c-blue" data-askabout="${esc(c.t)}">Preguntar a Limpi</button><div class="help" style="margin-top:12px">Resumen orientativo hecho con el texto del BOCM. Si hay dudas, manda el artículo completo.</div>`}
 /* TABLAS */
-function vTablas(){const uso=[],bocm=[];
- for(const dk of ['fer','sec','pli'])for(const a of D[dk].arts)if(a.kind==='tabla'||(a.p.some(x=>x.tab)&&a.kind!=='art'))(a.src==='uso'?uso:bocm).push(`<button class="row ${a.src==='uso'?'usoT':dkCls(dk)}" data-open="${a.id}"><span class="n">${a.src==='uso'?'USO':dk==='pli'?'II':'€'}</span><span class="t">${esc(a.src==='uso'?'Tablas USO / 2026':D[dk].short)}<br>${esc(a.title)}</span></button>`);
+function vTablas(){const uso=[],bocm=[],y26=[];
+ for(const dk of ['fer','sec','pli'])for(const a of D[dk].arts)if(a.kind==='tabla'||(a.p.some(x=>x.tab)&&a.kind!=='art')){
+  if(a.src==='uso'){const is26=/2026/.test(a.num||'');(is26?y26:uso).push(`<button class="row usoT${is26?' y26':''}" data-open="${a.id}"><span class="n">${is26?'2026':'USO'}</span><span class="t">${is26?'Tabla 2026':'Tabla USO (+4 %)'}<br>${esc(a.title)}</span></button>`)}
+  else bocm.push(`<button class="row ${dkCls(dk)}" data-open="${a.id}"><span class="n">${dk==='pli'?'II':'€'}</span><span class="t">${esc(D[dk].short)}<br>${esc(a.title)}</span></button>`)}
  return `${head('Tablas',ICO.table)}<div class="help">Primero las tablas que entregó USO (aumento del 4 % y tabla salarial 2026). No son texto del BOCM: las publicadas son el Anexo I (2010) y el Anexo II (disposición transitoria), que ves más abajo. En SERVEO, el convenio dice que los sueldos siguen a los del SERMAS (artículo 6).</div>
- <div class="caph">Tablas USO y 2026 (no BOCM)</div>${uso.join('')}
+ <div class="caph">Tabla salarial año 2026</div>${y26.join('')}
+ <div class="caph">Tablas USO (+4 %) · no BOCM</div>${uso.join('')}
  <div class="caph">Tablas publicadas en el BOCM y en el pliego</div>${bocm.join('')}`}
 /* MÁS · ajustes, fuentes */
 function vMas(){const T=(k,l)=>`<div class="sw"><span>${l}</span><button class="tg ${st[k]?'on':''}" data-tg="${k}" aria-label="${l}"></button></div>`;
@@ -141,7 +164,7 @@ function vMas(){const T=(k,l)=>`<div class="sw"><span>${l}</span><button class="
  <div class="fu"><b>SERVEO y Ferroser</b><span>El convenio del hospital se publicó con el nombre de la anterior empresa (Ferroser Servicios Auxiliares, S. A.); hoy la empresa es SERVEO. Los artículos se copian tal como salen en el BOCM, por eso en el texto sigue poniendo Ferroser.</span></div>
  <div class="fu"><b>Pliego: lo que no está</b><span>La relación de personal del Anexo II (listado 2021) está en el pliego, agrupada por centro. En algunas filas la columna de carrera se marca como «ilegible» porque el escaneo la tapa. Las páginas escaneadas del protocolo llevan el aviso ⚠ porque pueden tener errores.</span></div></div>
  <button class="btn full c-dark" data-go="cred">Créditos</button>${AB&&AB.exit?'<button class="btn full c-red" data-exit="1">Salir</button>':''}`}
-function vCred(){return `${head('Créditos','')}<div class="card cred">${LIMPI}<h2>ConvenioH12octubre</h2><div class="v">Versión 1.3.1 · Asistente Limpi</div>
+function vCred(){return `${head('Créditos','')}<div class="card cred">${LIMPI}<h2>ConvenioH12octubre</h2><div class="v">Versión 1.4 · Asistente Limpi</div>
  <div class="copy">© 2026 Oliver Soria Rubio.<br>Todos los derechos reservados.</div>
  <div class="colab">Con la colaboración de Carlos Garrido</div>
  <div class="fu" style="text-align:left"><b>Textos de los convenios</b><span>BOCM nº 8, 10 de enero de 2015 (convenio de SERVEO · Hospital 12 de Octubre, publicado con el nombre de la anterior empresa, Ferroser).<br>BOCM nº 228, 24 de septiembre de 2022 (Sector Limpieza de Edificios y Locales de Madrid).<br>BOCM nº 52, 3 de marzo de 2025 (revisión salarial 2025 del Sector).<br>BOCM nº 70, 23 de marzo de 2019 (Sector, versión anterior).</span></div>
@@ -170,6 +193,7 @@ function render(){document.documentElement.style.setProperty('--fs',st.fs);
  const hf=$('#hask');if(hf)hf.onsubmit=e=>{e.preventDefault();const q=$('#hq').value.trim();if(!q){$('#hq').focus();return}go('limpi');ask(q)};const af=$('#askf');if(af)af.onsubmit=e=>{e.preventDefault();const q=$('#q').value;$('#q').value='';$('#q').blur();ask(q)};}
 document.addEventListener('click',e=>{if(e.target.id==='origx'||e.target.id==='origbg'){const b=$('#origbox');if(b)b.remove();return}
  const t=e.target.closest('button,[data-mic]');if(!t)return;
+ if(t.dataset.tview){const ar=document.querySelector('.atext');if(ar){const on=ar.classList.toggle('astable');t.textContent=on?'Ver como tarjetas':'Ver como tabla';setTimeout(markWideTables,0)}return}
  if(t.dataset.orig){snd('click');const box=document.createElement('div');box.id='origbox';box.innerHTML=`<div id="origbg"></div><div class="origc"><button id="origx" aria-label="Cerrar">Cerrar</button><p>Original entregado por USO (página escaneada).</p><img src="tablas_uso/${t.dataset.orig}.jpg" alt="Página original de la tabla"></div>`;document.body.appendChild(box);return}
  if(t.dataset.mic){e.preventDefault();e.stopPropagation();return mic()}
  if(t.dataset.tab){snd('click');hist=[];cur={v:'home'};if(t.dataset.tab!=='home')go(t.dataset.tab);else render();return}

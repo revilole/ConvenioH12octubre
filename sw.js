@@ -1,6 +1,6 @@
 /* ConvenioH12octubre · iPhone · caché local, sin red */
 'use strict';
-const CACHE='convenio-h12-ios-v4';
+const CACHE='convenio-h12-ios-v5';
 const ASSETS=[
   './',
   './index.html',

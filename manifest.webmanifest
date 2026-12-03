@@ -1,7 +1,7 @@
 {
   "name": "ConvenioH12octubre",
   "short_name": "ConvenioH12octubre",
-  "description": "Convenios de limpieza y pliego del Hospital 12 de Octubre, con la asistente Limpi.",
+  "description": "Convenios de limpieza y pliego del Hospital 12 de Octubre, con la asistente Limpi. Hace falta contraseña.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

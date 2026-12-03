@@ -1,26 +1,32 @@
-/* ConvenioH12octubre · iPhone · caché local, sin red */
+/* ConvenioH12octubre · web con contraseña.
+   Caché nueva. Al activar se borran TODAS las cachés anteriores
+   (incluida convenio-h12-ios-v1 … v5, que guardaban data.js en claro).
+   Nunca se guarda el texto descifrado. */
 'use strict';
-const CACHE='convenio-h12-ios-v5';
+const CACHE='convenio-h12-clave-v1';
+const OLD=[
+  'convenio-h12-ios-v1','convenio-h12-ios-v2','convenio-h12-ios-v3',
+  'convenio-h12-ios-v4','convenio-h12-ios-v5',
+  'limpi-h12-clave-v1'
+];
 const ASSETS=[
   './',
   './index.html',
   './app.css',
   './ios.css',
-  './app.js',
-  './data.js',
+  './lock.css',
+  './lock.js',
+  './vault.json',
   './engine.js',
   './icons.js',
   './icons_base.js',
+  './app.js',
   './sw-register.js',
   './manifest.webmanifest',
   './apple-touch-icon.png',
   './icon-192.png',
   './icon-512.png',
   './uso-logo.jpg',
-  './tablas_uso/pag4.jpg',
-  './tablas_uso/pag3.jpg',
-  './tablas_uso/pag2.jpg',
-  './tablas_uso/pag1.jpg',
   './click.ogg',
   './cheer.ogg',
   './intro.ogg',
@@ -32,15 +38,37 @@ const ASSETS=[
   './fonts/LICENCIAS.txt'
 ];
 
+function isForbidden(url){
+  try{
+    const p=new URL(url, self.location.href).pathname;
+    return /\/data\.js$/i.test(p) || /\/tablas_uso\//i.test(p);
+  }catch(e){return false}
+}
+
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));
+  e.waitUntil((async()=>{
+    const c=await caches.open(CACHE);
+    await Promise.all(ASSETS.map(async a=>{
+      try{
+        const res=await fetch(a,{cache:'no-store'});
+        if(res.ok) await c.put(a,res);
+      }catch(err){}
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate',e=>{
-  e.waitUntil(
-    caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
-      .then(()=>self.clients.claim())
-  );
+  e.waitUntil((async()=>{
+    const keys=await caches.keys();
+    await Promise.all(keys.map(k=>{
+      if(k===CACHE)return;
+      return caches.delete(k);
+    }));
+    /* por si alguna clave no coincidiera con el filtro, bórralas de forma explícita */
+    await Promise.all(OLD.map(k=>caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch',e=>{
@@ -48,17 +76,25 @@ self.addEventListener('fetch',e=>{
   if(req.method!=='GET')return;
   const url=new URL(req.url);
   if(url.origin!==self.location.origin)return;
+  if(isForbidden(req.url)){
+    e.respondWith(fetch(req).catch(()=>new Response('',{status:404,statusText:'Not Found'})));
+    return;
+  }
+  /* Las páginas HTML se piden a la red primero, para no servir el index viejo en claro. */
+  if(req.mode==='navigate'){
+    e.respondWith((async()=>{
+      try{
+        const res=await fetch(req,{cache:'no-store'});
+        if(res&&res.ok) return res;
+      }catch(err){}
+      return (await caches.match('./index.html'))||(await caches.match('./'))||new Response('',{status:504});
+    })());
+    return;
+  }
   e.respondWith((async()=>{
     const cached=await caches.match(req,{ignoreSearch:true});
     if(cached)return cached;
-    try{
-      const res=await fetch(req);
-      return res;
-    }catch(err){
-      if(req.mode==='navigate'){
-        return (await caches.match('./index.html'))||(await caches.match('./'));
-      }
-      throw err;
-    }
+    try{ return await fetch(req); }
+    catch(err){ throw err; }
   })());
 });

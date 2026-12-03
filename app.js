@@ -163,8 +163,8 @@ function vMas(){const T=(k,l)=>`<div class="sw"><span>${l}</span><button class="
  <div class="fu"><b>Acta de revisión salarial 12-03-2020</b><span>Citada en el pliego del hospital. No está publicada en el BOCM; mira el Anexo III de SERVEO.</span></div>
  <div class="fu"><b>SERVEO y Ferroser</b><span>El convenio del hospital se publicó con el nombre de la anterior empresa (Ferroser Servicios Auxiliares, S. A.); hoy la empresa es SERVEO. Los artículos se copian tal como salen en el BOCM, por eso en el texto sigue poniendo Ferroser.</span></div>
  <div class="fu"><b>Pliego: lo que no está</b><span>La relación de personal del Anexo II (listado 2021) está en el pliego, agrupada por centro. En algunas filas la columna de carrera se marca como «ilegible» porque el escaneo la tapa. Las páginas escaneadas del protocolo llevan el aviso ⚠ porque pueden tener errores.</span></div></div>
- <button class="btn full c-dark" data-go="cred">Créditos</button>${AB&&AB.exit?'<button class="btn full c-red" data-exit="1">Salir</button>':''}`}
-function vCred(){return `${head('Créditos','')}<div class="card cred">${LIMPI}<h2>ConvenioH12octubre</h2><div class="v">Versión 1.4 · Asistente Limpi</div>
+ <button class="btn full c-dark" data-go="cred">Créditos</button><button class="btn full c-red" data-logout="1">Cerrar sesión</button>${AB&&AB.exit?'<button class="btn full c-red" data-exit="1">Salir</button>':''}`}
+function vCred(){return `${head('Créditos','')}<div class="card cred">${LIMPI}<h2>ConvenioH12octubre</h2><div class="v">Versión 1.4 · Web con contraseña</div>
  <div class="copy">© 2026 Oliver Soria Rubio.<br>Todos los derechos reservados.</div>
  <div class="colab">Con la colaboración de Carlos Garrido</div>
  <div class="fu" style="text-align:left"><b>Textos de los convenios</b><span>BOCM nº 8, 10 de enero de 2015 (convenio de SERVEO · Hospital 12 de Octubre, publicado con el nombre de la anterior empresa, Ferroser).<br>BOCM nº 228, 24 de septiembre de 2022 (Sector Limpieza de Edificios y Locales de Madrid).<br>BOCM nº 52, 3 de marzo de 2025 (revisión salarial 2025 del Sector).<br>BOCM nº 70, 23 de marzo de 2019 (Sector, versión anterior).</span></div>
@@ -194,7 +194,8 @@ function render(){document.documentElement.style.setProperty('--fs',st.fs);
 document.addEventListener('click',e=>{if(e.target.id==='origx'||e.target.id==='origbg'){const b=$('#origbox');if(b)b.remove();return}
  const t=e.target.closest('button,[data-mic]');if(!t)return;
  if(t.dataset.tview){const ar=document.querySelector('.atext');if(ar){const on=ar.classList.toggle('astable');t.textContent=on?'Ver como tarjetas':'Ver como tabla';setTimeout(markWideTables,0)}return}
- if(t.dataset.orig){snd('click');const box=document.createElement('div');box.id='origbox';box.innerHTML=`<div id="origbg"></div><div class="origc"><button id="origx" aria-label="Cerrar">Cerrar</button><p>Original entregado por USO (página escaneada).</p><img src="tablas_uso/${t.dataset.orig}.jpg" alt="Página original de la tabla"></div>`;document.body.appendChild(box);return}
+ if(t.dataset.logout){snd('click');if(window.limpiCerrar)window.limpiCerrar();return}
+ if(t.dataset.orig){snd('click');const box=document.createElement('div');box.id='origbox';box.innerHTML=`<div id="origbg"></div><div class="origc"><button id="origx" aria-label="Cerrar">Cerrar</button><p>Original entregado por USO (página escaneada).</p><img src="${(window.TABLAS_USO&&window.TABLAS_USO[t.dataset.orig])||''}" alt="Página original de la tabla"></div>`;document.body.appendChild(box);return}
  if(t.dataset.mic){e.preventDefault();e.stopPropagation();return mic()}
  if(t.dataset.tab){snd('click');hist=[];cur={v:'home'};if(t.dataset.tab!=='home')go(t.dataset.tab);else render();return}
  if(t.dataset.back){snd('click');window.mcBack();return}

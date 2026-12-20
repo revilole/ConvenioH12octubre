@@ -1,11 +1,11 @@
-/* ConvenioH12octubre · web con contraseña. Caché v4.
+/* ConvenioH12octubre · web con contraseña. Caché v5.
    Solo se guarda lo cifrado (vault.json) y la envoltura. Nunca el texto en claro.
    Las dos webs comparten el dominio revilole.github.io y, por tanto, el almacén de cachés:
    cada una borra SOLO sus propias cachés antiguas, nunca las de la otra web. */
 'use strict';
-const CACHE='convenio-h12-clave-v4';
+const CACHE='convenio-h12-clave-v5';
 const OWN_OLD=[
-  'convenio-h12-clave-v1','convenio-h12-clave-v2','convenio-h12-clave-v3',
+  'convenio-h12-clave-v1','convenio-h12-clave-v2','convenio-h12-clave-v3','convenio-h12-clave-v4',
   /* versiones antiguas sin contraseña: guardaban data.js en claro */
   'convenio-h12-ios-v1','convenio-h12-ios-v2','convenio-h12-ios-v3',
   'convenio-h12-ios-v4','convenio-h12-ios-v5'
